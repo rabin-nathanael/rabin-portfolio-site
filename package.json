@@ -1,0 +1,15 @@
+{
+  "name": "rabin-portfolio-cloud",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portfolio CMS with persistent Supabase database and object storage",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js", "check": "node --check server.js && node --check public/app.js && node --check public/admin.js" },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0"
+  }
+}

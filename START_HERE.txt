@@ -1,0 +1,79 @@
+RABIN PORTFOLIO PRO — CLOUD READY
+================================
+
+PENTING, BACA SEBELUM DIPAKAI
+Aplikasi ini disiapkan agar data portfolio dan file upload disimpan di Supabase (database + Storage), bukan di filesystem sementara milik hosting. Dengan konfigurasi benar, data tetap tersedia setelah server hosting restart/redeploy. ZIP ini BELUM online karena pemilik masih harus membuat project Supabase, mengisi secret, dan deploy ke layanan hosting. Saya tidak dapat membuat akun atau memasang secret milik Anda.
+
+ISI FITUR
+- Website portfolio publik responsif.
+- Dashboard Admin privat dengan login.
+- Kelola profil, proyek, skill, perjalanan/pendidikan/pengalaman, sertifikat.
+- Upload gambar proyek dan sertifikat PDF/gambar (maksimum 15 MB).
+- Link CV dan sosial media.
+- Data teks disimpan di tabel Supabase; file disimpan di Supabase Storage.
+- Session login ditandatangani di server; password tidak dikirim atau ditaruh di JavaScript publik.
+- Login dibatasi percobaannya (rate limit).
+
+LANGKAH 1 — SIAPKAN SUPABASE
+1. Buat project Supabase melalui https://supabase.com/ . Paket gratis dapat memiliki batas kuota dan ketentuan yang berubah.
+2. Buka SQL Editor pada project tersebut.
+3. Buka file sql/setup.sql dari ZIP, salin seluruh isinya, lalu jalankan di SQL Editor.
+4. Buka Project Settings > API. Salin Project URL dan service_role key.
+   PERINGATAN: service_role key adalah rahasia. Hanya simpan di environment variables server. Jangan pernah memasukkannya ke public/app.js, HTML, GitHub publik, atau membagikannya.
+
+LANGKAH 2 — JALANKAN LOKAL DI WINDOWS / VSCODE
+1. Install Node.js versi 20 atau lebih baru: https://nodejs.org/
+2. Extract ZIP ke folder yang mudah ditemukan.
+3. Buka folder rabin-portfolio-cloud di VS Code.
+4. Copy .env.example menjadi file baru bernama .env.
+5. Isi SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_USERNAME, ADMIN_PASSWORD, SESSION_SECRET.
+   - Gunakan password admin yang unik dan panjang.
+   - SESSION_SECRET harus random minimal 32 karakter. Contoh untuk membuatnya: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+6. Buka Terminal VS Code pada folder project, jalankan:
+   npm install
+   npm start
+7. Buka http://localhost:3000 untuk portfolio publik.
+8. Buka http://localhost:3000/admin untuk dashboard Admin.
+
+LANGKAH 3 — DEPLOY KE HOSTING NODE.JS
+1. Push folder project ke repository Git privat (jangan commit file .env).
+2. Buat Web Service pada hosting yang mendukung Node.js dan environment variables. Render adalah salah satu contoh, tetapi cek batasan paket gratis terbaru.
+3. Build command: npm install
+4. Start command: npm start
+5. Tambahkan environment variables yang sama dengan .env di dashboard hosting:
+   SUPABASE_URL
+   SUPABASE_SERVICE_ROLE_KEY
+   SUPABASE_BUCKET=portfolio-files
+   ADMIN_USERNAME
+   ADMIN_PASSWORD
+   SESSION_SECRET
+   NODE_ENV=production
+6. Deploy. Buka alamat publik hosting. Uji /api/health; properti configured harus true.
+7. Login di alamat-publik-kamu/admin.
+
+LANGKAH 4 — UJI SEBELUM DIBAGIKAN KE HR
+- Buat satu project percobaan dengan gambar.
+- Simpan, buka website publik, pastikan project muncul.
+- Buka URL website dari HP menggunakan mobile data (bukan Wi-Fi laptop).
+- Restart/redeploy hosting lalu pastikan project dan gambarnya tetap ada.
+- Uji login salah, logout, dan login benar.
+- Hapus project percobaan jika tidak diperlukan.
+- Baru bagikan alamat portfolio ke HR setelah semua tes lulus.
+
+CATATAN PENTING TENTANG GRATISAN & KETERSEDIAAN
+- Paket hosting/database/storage gratis punya kuota, batasan, dan kebijakan yang dapat berubah. Beberapa server gratis bisa sleep; cold start dapat membuat akses pertama lambat. Tidak ada jaminan uptime 100% pada paket gratis.
+- Supabase Free memiliki batas kuota dan aturan project inactivity/pausing yang dapat berubah. Pantau dashboard dan backup data secara berkala.
+- Jangan anggap backup otomatis telah tersedia: gunakan fitur backup/export dari dashboard Supabase secara berkala. File yang diupload berada di Storage.
+- Website hanya bisa diakses HR melalui internet SETELAH deployment sukses. Menjalankan localhost saja tidak membuatnya publik.
+- Jangan masukkan data pribadi sensitif ke portfolio. Pastikan dokumen CV/sertifikat memang layak dipublikasikan.
+
+STRUKTUR
+server.js               Express API + auth + Supabase
+public/index.html       Website publik
+public/admin.html       Dashboard Admin
+public/*.css            Tampilan
+public/*.js             Interaksi website dan admin
+sql/setup.sql           SQL untuk tabel dan Storage bucket
+.env.example            Contoh konfigurasi (buat salinan menjadi .env)
+
+Jika /api/health menunjukkan configured:false, periksa environment variables. Jika upload gagal, pastikan SQL setup dijalankan dan bucket portfolio-files tersedia. Jangan pernah mengirimkan service_role key kepada siapa pun.
