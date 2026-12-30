@@ -1,0 +1,8 @@
+/* Visual editor design settings */
+:root{--hero-scale:1}
+h1{font-size:calc(clamp(70px,9vw,122px) * var(--hero-scale,1))}
+.portfolio-avatar{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+.brand-mark{overflow:hidden}
+.orb-core{overflow:hidden}
+.about-stamp{overflow:hidden}
+[hidden]{display:none!important}
